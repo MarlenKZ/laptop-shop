@@ -16,6 +16,7 @@
     },
     "dependencies": {
         "@vitejs/plugin-vue": "^6.1.1",
+        "html-to-image": "^1.11.13",
         "vue": "^3.5.47",
         "vue-router": "^5.6.1"
     }

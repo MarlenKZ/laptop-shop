@@ -105,4 +105,27 @@ class CatalogController extends Controller
             'attributes' => $category->attributes,
         ]);
     }
+
+    // 4. Детальная страница товара + похожие товары
+    public function productShow(string $slug): JsonResponse
+    {
+        $product = Product::where('slug', $slug)
+            ->where('is_active', true)
+            ->with(['category', 'images', 'mainImage', 'attributeValues.attribute', 'attributeValues.option'])
+            ->firstOrFail();
+
+        $similar = Product::where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
+            ->where('is_active', true)
+            ->where('status', '!=', 'sold')
+            ->with(['category', 'mainImage', 'attributeValues.attribute', 'attributeValues.option'])
+            ->limit(4)
+            ->get();
+
+        return response()->json([
+            'product' => $product,
+            'similar' => $similar,
+        ]);
+    }
+
 }

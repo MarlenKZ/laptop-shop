@@ -1,8 +1,12 @@
 <script setup>
+import { useCart } from '../composables/useCart';
+
 const props = defineProps({
     product: Object,
     currency: { type: String, default: '₸' },
 });
+
+const { addToCart, isInCart } = useCart();
 
 const formatPrice = (val) => {
     return Number(val).toLocaleString('ru-RU') + ' ' + props.currency;
@@ -19,8 +23,9 @@ const formatAttrValue = (av) => {
 <template>
     <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden">
         <div>
-            <!-- Фото или заглушка -->
-            <div class="relative aspect-[4/3] bg-gray-100 flex items-center justify-center overflow-hidden">
+            <!-- Фото или заглушка (тоже кликабельно) -->
+            <router-link :to="'/product/' + product.slug"
+                         class="relative aspect-[4/3] bg-gray-100 flex items-center justify-center overflow-hidden block">
                 <img v-if="product.main_image"
                      :src="'/storage/' + product.main_image.path"
                      :alt="product.name"
@@ -42,7 +47,7 @@ const formatAttrValue = (av) => {
                       class="absolute top-2.5 left-2.5 bg-gray-700 text-white text-xs font-medium px-2.5 py-1 rounded-full">
                     Продан
                 </span>
-            </div>
+            </router-link>
 
             <!-- Контент карточки -->
             <div class="p-4">
@@ -51,9 +56,10 @@ const formatAttrValue = (av) => {
                     <span>Арт: {{ product.sku }}</span>
                 </div>
 
-                <h3 class="font-semibold text-gray-900 text-base leading-snug mb-2 line-clamp-2">
+                <router-link :to="'/product/' + product.slug"
+                             class="block font-semibold text-gray-900 hover:text-blue-600 text-base leading-snug mb-2 line-clamp-2 transition">
                     {{ product.name }}
-                </h3>
+                </router-link>
 
                 <!-- Первые 3 характеристики -->
                 <ul v-if="product.attribute_values?.length" class="space-y-1 text-xs text-gray-600 mb-3">
@@ -72,26 +78,28 @@ const formatAttrValue = (av) => {
             </div>
 
             <div class="flex items-center gap-2">
-                <button :disabled="product.status === 'sold'"
+                <button @click="addToCart(product)"
+                        :disabled="product.status === 'sold'"
                         :class="product.status === 'sold'
                             ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                            : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer'"
+                            : isInCart(product.id)
+                                ? 'bg-emerald-600 text-white cursor-pointer'
+                                : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer'"
                         class="flex-1 py-2 px-3 rounded-xl text-sm font-medium transition">
-                    {{ product.status === 'sold' ? 'Продано' : 'В корзину' }}
+                    {{ product.status === 'sold' ? 'Продано' : isInCart(product.id) ? 'В корзине ✓' : 'В корзину' }}
                 </button>
 
-                <button title="Поделиться"
-                        class="p-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition cursor-pointer">
+                <router-link :to="'/product/' + product.slug"
+                             title="Подробнее"
+                             class="p-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                     </svg>
-                </button>
+                </router-link>
             </div>
         </div>
     </div>
 </template>
-
-<style scoped>
-
-</style>

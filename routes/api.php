@@ -20,5 +20,6 @@ Route::middleware('web')->get('/auth-check', function (Request $request) {
 Route::prefix('public')->group(function () {
     Route::get('/layout', [CatalogController::class, 'layoutData']);
     Route::get('/products', [CatalogController::class, 'products']);
+    Route::get('/products/{slug}', [CatalogController::class, 'productShow']);
     Route::get('/categories/{slug}/filters', [CatalogController::class, 'categoryFilters']);
 });

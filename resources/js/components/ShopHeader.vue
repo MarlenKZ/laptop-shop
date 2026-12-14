@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import axios from 'axios';
+import { useCart } from '../composables/useCart';
 
 const props = defineProps({
     settings: Object,
@@ -8,10 +9,10 @@ const props = defineProps({
     activeCategory: String,
     searchQuery: String,
     adminUser: Object,
-    cartCount: { type: Number, default: 0 },
 });
 
 const emit = defineEmits(['select-category', 'update:searchQuery']);
+const { totalCount } = useCart();
 const mobileMenuOpen = ref(false);
 
 const logout = async () => {
@@ -97,16 +98,17 @@ const chooseCategory = (slug) => {
                        placeholder="Поиск по названию или SKU..."
                        class="hidden sm:block w-56 xl:w-64 rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
 
-                <button class="relative p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition cursor-pointer">
+                <router-link to="/cart"
+                             class="relative p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
-                    <span v-if="cartCount > 0"
+                    <span v-if="totalCount > 0"
                           class="absolute -top-1 -right-1 bg-red-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">
-                        {{ cartCount }}
+                        {{ totalCount }}
                     </span>
-                </button>
+                </router-link>
             </div>
         </div>
 
@@ -142,7 +144,3 @@ const chooseCategory = (slug) => {
         </div>
     </header>
 </template>
-
-<style scoped>
-
-</style>
