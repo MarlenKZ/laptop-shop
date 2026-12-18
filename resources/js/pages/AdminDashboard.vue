@@ -1,46 +1,48 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
+import AdminLayout from '../layouts/AdminLayout.vue';
 
-const user = ref(null);
+const stats = ref(null);
+const formatMoney = (val) => Number(val || 0).toLocaleString('ru-RU') + ' ₸';
 
 onMounted(async () => {
-    const { data } = await axios.get('/api/auth-check');
-    user.value = data.user;
+    const { data } = await axios.get('/api/admin/stats');
+    stats.value = data;
 });
-
-const logout = async () => {
-    await axios.post('/logout');
-    window.location.href = '/';
-};
 </script>
 
 <template>
-    <div class="min-h-screen bg-slate-100">
-        <header class="bg-slate-900 text-white">
-            <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-                <span class="font-bold text-lg">Админ-панель Laptop Shop</span>
-                <div class="flex items-center gap-4">
-                    <a href="/" class="text-sm text-slate-300 hover:text-white">На витрину</a>
-                    <button @click="logout"
-                            class="bg-red-600 hover:bg-red-700 text-sm px-3 py-1.5 rounded-lg transition cursor-pointer">
-                        Выйти
-                    </button>
-                </div>
-            </div>
-        </header>
+    <AdminLayout>
+        <h1 class="text-2xl font-bold text-gray-900 mb-6">Сводка по магазину</h1>
 
-        <main class="max-w-4xl mx-auto px-4 py-12">
-            <div class="bg-white rounded-2xl shadow-sm p-8">
-                <h1 class="text-2xl font-bold text-gray-900 mb-2">
-                    Сәлем, {{ user?.name || 'Администратор' }}!
-                </h1>
-                <p class="text-gray-600">
-                    Вы успешно вошли в панель управления магазином через Laravel Fortify.
-                </p>
+        <div v-if="stats" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-gray-200/80">
+                <div class="text-xs text-gray-500">Всего товаров</div>
+                <div class="text-2xl font-bold text-gray-900 mt-1">{{ stats.total_products }}</div>
             </div>
-        </main>
-    </div>
+            <div class="bg-white rounded-2xl p-5 border border-gray-200/80">
+                <div class="text-xs text-gray-500">В наличии</div>
+                <div class="text-2xl font-bold text-emerald-600 mt-1">{{ stats.in_stock }}</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-gray-200/80">
+                <div class="text-xs text-gray-500">Под заказ</div>
+                <div class="text-2xl font-bold text-amber-600 mt-1">{{ stats.on_order }}</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-gray-200/80">
+                <div class="text-xs text-gray-500">Продано (шт.)</div>
+                <div class="text-2xl font-bold text-gray-800 mt-1">{{ stats.sold }}</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-gray-200/80">
+                <div class="text-xs text-gray-500">Сумма проданных</div>
+                <div class="text-2xl font-bold text-blue-600 mt-1">{{ formatMoney(stats.sold_sum) }}</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-gray-200/80">
+                <div class="text-xs text-gray-500">Категорий</div>
+                <div class="text-2xl font-bold text-gray-900 mt-1">{{ stats.categories_count }}</div>
+            </div>
+        </div>
+    </AdminLayout>
 </template>
 
 <style scoped>
